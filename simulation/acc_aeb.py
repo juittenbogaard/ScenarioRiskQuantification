@@ -50,7 +50,7 @@ class ACCAEB(ACC):
         # If target is out of range, use the cruise control.
         if gap > self.parms.sensor_range or (gap < 0 and self.parms.cruise_after_collision):
             return self._acceleration_cc(vhost)
-        if gap/vdiff < self.parms.aeb_threshold or self.state.aeb==True:
+        if (gap/vdiff < self.parms.aeb_threshold and vdiff > 0) or self.state.aeb==True:
             self.state.aeb = True
             return -self.parms.max_decel
         return min(self._acceleration_cc(vhost),

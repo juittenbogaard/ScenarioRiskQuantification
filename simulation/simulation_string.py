@@ -70,7 +70,9 @@ class SimulationString(Simulator):
                 if distance < mindistances[i]:
                     mindistances[i] = distance
                 if not ignore_stop[i]:
-                    distance_increasing[i] = distances[i] <= distance + 0.001  # Add some margin
+                    #distance_increasing[i] = distances[i] <= distance - 0.001 # Add some margin
+                    #distance_increasing[i] = (abs(distances[i] - distance) < 0.001) & (abs(leader.state.speed - follower.state.speed) < 0.001) & (abs(follower.state.acceleration) < 0.01) | (follower.state.speed < 0.01)
+                    distance_increasing[i] = (abs(leader.state.speed - follower.state.speed) < 0.001) & (abs(follower.state.acceleration) < 0.01) | (follower.state.speed < 0.01)
                 distances[i] = distance
                 if np.abs(leader.state.speed - follower.state.speed) > 1e-5:
                     ttc = ((follower.state.position - leader.state.position) /
@@ -103,6 +105,10 @@ class SimulationString(Simulator):
             for i in range(len(self.vehicles)):
                 ax2.plot(time, data[:, i, 1]*3.6, label="Vehicle {:d}".format(i+1))
                 ax4.plot(time, data[:, i, 2], label="Vehicle {:d}".format(i+1))
+            ax1.plot(time, data[:, 0,1]*1.2, linestyle="--", color="black", label="Desired lead")
+            ax1.plot(time, data[:, 1,1]*1.2, linestyle="-.", color="black", label="Desired ego")
+            ax1.plot(time, data[:, 0,1]*1.2 + (data[:, 1, 1] - data[:, 0, 1])**2/(2*0.5), color="black", label="Braking distance")
+            ax4.plot(time, np.minimum(np.maximum((data[:, 1, 1] - data[:, 0, 1])**2 / ((data[:, 1, 0] - data[:, 0, 0] + 1.2*data[:, 0, 1])*2),-2),2), label="Desired", linestyle="--", color="black")
             ax1.set_xlabel("Time [s]")
             ax1.set_ylabel("Distance [m]")
             ax1.grid()
@@ -119,12 +125,14 @@ class SimulationString(Simulator):
             ax4.set_xlabel("Time [s]")
             ax4.set_ylabel("Acceleration [m/s$^2$]")
             ax4.grid()
+            #ax4.set_ylim(-5, 1)
             ax4.legend()
             ax5.set_xlabel("Time [s]")
             ax5.set_ylabel("TTC [s]")
             ax5.grid()
-            ax5.set_ylim(0, 5)
+            ax5.set_ylim(-35, 35)
             plt.tight_layout()
+            print(np.mean(np.abs(data[np.nonzero(data[:, 1, 2]),1,2]))) 
 
         main_result = np.array([minttcs[i] if mindistances[i] > 0 else -impact_speeds[i]
                                 for i in range(len(self.vehicles)-1)])

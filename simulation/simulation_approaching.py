@@ -127,7 +127,7 @@ class SimulationApproaching(SimulationString):
     def _leader_parameters(**kwargs):
         """ Return the paramters for the leading vehicle. """
         if "init_position" not in kwargs:
-            init_position = kwargs["vego"] * 4  # At least at THW of 4 s. Therefore, also TTC>4s.
+            init_position = kwargs["vego"] * 3  # At least at THW of 4 s. Therefore, also TTC>4s.
         else:
             init_position = kwargs["init_position"]
         return LeaderBrakingParameters(init_position=init_position,
